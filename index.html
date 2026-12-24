@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vanessa avendaño & jesus perez — Nuestro Regalo Especial</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Cormorant Garamond & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: '#fdf2f4',
+                        blushDark: '#f8eef0',
+                        cream: '#fffcfd',
+                        roseWine: '#b84b68',
+                        roseWineDark: '#9e3d57',
+                        roseSoft: '#ecd3da',
+                        ink: '#3a2c30',
+                        muted: '#7c676d'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #fdf2f4;
+            background-image:
+                radial-gradient(circle at 10% 8%, rgba(255, 255, 255, 0.92) 0%, transparent 45%),
+                radial-gradient(circle at 90% 35%, rgba(236, 211, 218, 0.45) 0%, transparent 50%),
+                radial-gradient(circle at 15% 80%, rgba(248, 238, 240, 0.9) 0%, transparent 50%);
+            color: #3a2c30;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .mimo-card {
+            background: rgba(255, 252, 253, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 12px 30px -12px rgba(184, 75, 104, 0.12), 0 4px 12px -2px rgba(58, 44, 48, 0.04);
+        }
+
+        .polaroid {
+            background: #ffffff;
+            box-shadow: 0 14px 28px -10px rgba(58, 44, 48, 0.16), 0 2px 6px rgba(58, 44, 48, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.02);
+            box-shadow: 0 18px 34px -10px rgba(184, 75, 104, 0.2);
+        }
+
+        /* Sobre interactivo */
+        .envelope-wrapper {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .envelope-wrapper:hover {
+            transform: translateY(-2px);
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        .letter-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.7s ease, opacity 0.5s ease, margin-top 0.5s ease;
+        }
+        .envelope-open .letter-content {
+            max-height: 1400px;
+            opacity: 1;
+            margin-top: 1.25rem;
+        }
+
+        /* Flip cards */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+            min-height: 132px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 132px;
+            transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-front, .flip-back {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            text-align: center;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Pines del mapa */
+        .map-pin {
+            transition: transform 0.25s ease;
+        }
+        .map-pin:hover, .map-pin.active {
+            transform: translate(-50%, -100%) scale(1.22);
+        }
+
+        /* Ruleta */
+        #wheel-canvas {
+            transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        /* Botones esquivos */
+        .evasive-btn {
+            transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2.3s infinite ease-in-out;
+        }
+
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f8eef0; }
+        ::-webkit-scrollbar-thumb { background: #e3c1ca; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b84b68; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-24 selection:bg-roseSoft selection:text-roseWine">
+
+    <!-- Toast de notificación -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] bg-ink text-white text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none translate-y-4 whitespace-nowrap">
+        Guardado ♥
+    </div>
+
+    <!-- Barra superior minimalista con UN SOLO botón Admin -->
+    <header class="sticky top-0 z-40 bg-blush/90 backdrop-blur-md border-b border-roseSoft/70">
+        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <a href="#hero" class="font-serif italic text-base sm:text-lg text-roseWine font-medium truncate">
+                <span id="nav-title">vanessa avendaño &amp; jesus perez</span>
+            </a>
+            <button onclick="openAdminPanel()"
+                    title="Abrir panel de administración"
+                    class="text-muted hover:text-roseWine hover:bg-white/80 border border-roseSoft/70 px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span>Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL 100% LIMPIO Y ROMÁNTICO -->
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 space-y-16">
+
+        <!-- 1. HERO / PORTADA -->
+        <section id="hero" class="text-center space-y-7">
+            <div class="space-y-3">
+                <p class="text-[11px] uppercase tracking-[0.22em] text-muted font-medium">Un regalo especial para ti</p>
+                <h1 class="font-serif italic text-4xl sm:text-5xl md:text-6xl font-semibold text-ink tracking-tight">
+                    <span id="name1-display">vanessa</span>
+                    <span class="text-roseWine not-italic mx-1.5">&amp;</span>
+                    <span id="name2-display">jesus </span>
+                </h1>
+                <p id="dedication-display" class="font-serif italic text-lg sm:text-xl text-muted max-w-lg mx-auto leading-relaxed">
+                    “Cada día contigo es mi parte favorita de la historia que quiero seguir escribiendo juntos. ”
+                </p>
+            </div>
+
+            <!-- Foto Polaroid Principal (solo visual, limpia) -->
+            <div class="flex justify-center">
+                <div class="polaroid p-3 pb-7 rounded-xl -rotate-1 max-w-[290px] sm:max-w-[320px] w-full">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-blushDark">
+                        <img id="main-couple-photo"
+                             src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=80"
+                             onerror="this.src='https://placehold.co/400x500/ecd3da/b84b68?text=Nuestra+Foto'"
+                             alt="Foto principal de la pareja"
+                             class="w-full h-full object-cover">
+                    </div>
+                    <p id="main-photo-caption" class="font-serif italic text-sm text-muted mt-3">Nosotros ♥</p>
+                </div>
+            </div>
+
+            <!-- Contador en tiempo real -->
+            <div class="mimo-card rounded-2xl py-6 px-5 sm:px-8 max-w-md mx-auto">
+                <p class="font-serif italic text-muted text-base sm:text-lg mb-1">Juntos desde hace:</p>
+                <p id="counter-main" class="font-serif italic text-2xl sm:text-3xl text-ink font-semibold">
+                    0 años, 0 meses y 0 días
+                </p>
+                <p id="counter-time" class="text-xs sm:text-sm text-roseWine font-medium mt-2 tracking-widest tabular-nums">
+                    00h 00m 00s
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. CARTA DESPLEGABLE TIPO SOBRE -->
+        <section id="carta" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-4">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Para leer con calma</span>
+                <h2 id="letter-title-display" class="font-serif italic text-3xl sm:text-4xl text-ink">Una carta para ti</h2>
+            </div>
+
+            <div id="envelope-box" class="envelope-wrapper max-w-lg mx-auto" onclick="toggleEnvelope()">
+                <div class="relative bg-blushDark border border-roseSoft rounded-2xl p-6 text-center shadow-sm">
+                    <div class="envelope-flap w-14 h-14 mx-auto rounded-full bg-roseWine text-white flex items-center justify-center shadow-md mb-3">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <p id="envelope-hint" class="text-xs font-semibold uppercase tracking-[0.16em] text-roseWine">
+                        Toca para abrir el sobre
+                    </p>
+
+                    <div class="letter-content text-left bg-white border border-roseSoft/70 rounded-xl p-5 sm:p-6 shadow-inner">
+                        <p id="letter-body-display" class="font-serif italic text-lg sm:text-xl text-ink leading-relaxed whitespace-pre-line"></p>
+                        <p class="text-right font-serif italic text-roseWine font-medium mt-4">— Con todo mi amor</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GALERÍA POLAROID DIDÁCTICA -->
+        <section id="galeria" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Recuerdos en fotos</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Galería Polaroid</h2>
+                <p class="text-xs text-muted italic">Toca cualquier fotografía para verla en grande</p>
+            </div>
+
+            <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Generado por JS -->
+            </div>
+        </section>
+
+        <!-- 4. LÍNEA DE TIEMPO VERTICAL -->
+        <section id="historia" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Capítulo a capítulo</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Nuestra línea de tiempo</h2>
+            </div>
+
+            <div id="timeline-container" class="relative pl-6 sm:pl-8 border-l-2 border-roseSoft space-y-5">
+                <!-- Generado por JS -->
+            </div>
+        </section>
+
+        <!-- 5. 10 RAZONES POR LAS QUE TE AMO -->
+        <section id="razones" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Toca cada tarjeta para voltearla</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">10 razones por las que te quiero mucho</h2>
+            </div>
+
+            <div id="reasons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <!-- Generado por JS -->
+            </div>
+        </section>
+
+        <!-- 6. ESPACIO PARA PEDIR PERDÓN -->
+        <section id="perdon" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-1.5">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Con el corazón en la mano</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Un espacio para disculparme</h2>
+                <p class="text-xs sm:text-sm text-muted">Toca cada tarjeta para leer mis razones y promesas</p>
+            </div>
+
+            <div id="apology-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <!-- Generado por JS -->
+            </div>
+
+            <div class="pt-5 border-t border-roseSoft/70 text-center space-y-4">
+                <h3 class="font-serif italic text-2xl sm:text-3xl text-ink">¿Me perdonas?</h3>
+                <p id="apology-status" class="hidden text-xs font-semibold text-roseWine bg-blushDark inline-block px-4 py-1.5 rounded-full">
+                    ¡Gracias por perdonarme! Guardado en el resumen ♥
+                </p>
+
+                <div id="apology-arena" class="relative h-28 sm:h-32 w-full rounded-2xl bg-blushDark/60 border border-dashed border-roseSoft flex items-center justify-center">
+                    <button id="apology-yes-btn" onclick="acceptApology()"
+                            class="bg-roseWine hover:bg-roseWineDark text-white font-semibold text-xs sm:text-sm px-6 sm:px-7 py-2.5 rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 z-10 mr-28 sm:mr-32">
+                        Sí, te perdono
+                    </button>
+                    <button id="apology-no-btn"
+                            class="evasive-btn absolute bg-white text-ink border border-roseSoft font-medium text-xs sm:text-sm px-6 py-2.5 rounded-full shadow-sm cursor-pointer select-none z-20"
+                            style="left: 56%; top: 50%; transform: translateY(-50%);">
+                        No
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. NUESTROS LUGARES (Mapa interactivo) -->
+        <section id="lugares" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Coordenadas del corazón</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Nuestros lugares</h2>
+            </div>
+
+            <div class="relative w-full h-72 sm:h-80 rounded-2xl border border-roseSoft bg-[#f6ecee] shadow-inner select-none" style="overflow: hidden;">
+                <svg viewBox="0 0 600 320" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                    <path d="M0,220 Q120,180 200,260 T400,280 L400,320 L0,320 Z" fill="#e9ece3" opacity="0.8"/>
+                    <ellipse cx="490" cy="85" rx="75" ry="50" fill="#e9ece3" opacity="0.7"/>
+                    <rect x="65" y="45" width="90" height="55" rx="18" fill="#e9ece3" opacity="0.7"/>
+                    <path d="M-10,160 C130,140 240,190 360,130 C460,80 540,140 620,115" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M180,-10 C195,90 230,160 210,330" fill="none" stroke="#ffffff" stroke-width="9"/>
+                    <path d="M390,-10 C370,110 420,210 450,330" fill="none" stroke="#ffffff" stroke-width="8"/>
+                    <path d="M-10,75 C140,85 260,55 620,75" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.9"/>
+                    <path d="M-10,250 C160,235 320,270 620,235" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+                    <path d="M125,115 Q215,180 285,150 T430,105 T495,215" fill="none" stroke="#b84b68" stroke-width="2.2" stroke-dasharray="6 6" opacity="0.55"/>
+                    <path d="M-10,305 Q160,280 310,308 T610,295" fill="none" stroke="#d8e6ea" stroke-width="16" opacity="0.8"/>
+                    <text x="80" y="290" fill="#a8989c" font-size="11" font-style="italic" font-family="Playfair Display">Parque de los Recuerdos</text>
+                    <text x="440" y="72" fill="#a8989c" font-size="11" font-style="italic" font-family="Playfair Display">Mirador</text>
+                </svg>
+
+                <div id="map-pins-layer" class="absolute inset-0"></div>
+
+                <div id="map-popup" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-xs bg-white/95 backdrop-blur-md border border-roseSoft rounded-2xl p-3.5 shadow-lg">
+                    <p id="map-popup-title" class="font-serif italic text-lg text-roseWine font-semibold">Dónde nos conocimos</p>
+                    <p id="map-popup-desc" class="text-xs text-muted mt-0.5 leading-relaxed">El día en que una mirada lo cambió todo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. NUESTRA LISTA DE DESEOS (Solo checkboxes) -->
+        <section id="lista" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Cosas que quiero hacer contigo</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Nuestra lista de deseos</h2>
+            </div>
+
+            <ul id="bucket-list" class="space-y-3">
+                <!-- Generado por JS -->
+            </ul>
+        </section>
+
+        <!-- 9. NUESTROS VALES DE AMOR -->
+        <section id="vales" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Canjéalo cuando quieras</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Nuestros vales de amor</h2>
+            </div>
+
+            <div id="coupons-container" class="space-y-3">
+                <!-- Generado por JS -->
+            </div>
+        </section>
+
+        <!-- 10. LA RULETA DE CITAS -->
+        <section id="ruleta" class="mimo-card rounded-3xl p-6 sm:p-8 text-center space-y-6">
+            <div class="space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Para ti</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">La ruleta de citas</h2>
+                <p id="roulette-subtitle-display" class="text-xs sm:text-sm text-muted">Gira y descubre nuestro próximo plan</p>
+            </div>
+
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto flex items-center justify-center">
+                <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+                    <svg width="26" height="28" viewBox="0 0 26 28" fill="none">
+                        <path d="M13 28L1.74 4.75H24.26L13 28Z" fill="#b84b68"/>
+                    </svg>
+                </div>
+
+                <canvas id="wheel-canvas" width="320" height="320" class="w-full h-full rounded-full shadow-lg border-4 border-white"></canvas>
+
+                <div class="absolute w-14 h-14 bg-white rounded-full shadow-md flex items-center justify-center z-10 border border-roseSoft">
+                    <svg class="w-6 h-6 text-roseWine animate-soft-pulse" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div>
+                <button id="spin-btn" onclick="spinWheel()"
+                        class="bg-roseWine hover:bg-roseWineDark text-white text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] px-10 py-3.5 rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-60">
+                    GIRAR
+                </button>
+            </div>
+
+            <!-- Resultado de la ruleta -->
+            <div id="roulette-result" class="hidden pt-5 border-t border-roseSoft/70 space-y-5">
+                <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">La ruleta decidió</span>
+                    <h3 id="roulette-question" class="font-serif italic text-3xl text-ink mt-1">¿Te invito un helado?</h3>
+                </div>
+
+                <div id="choice-arena" class="relative h-28 sm:h-32 w-full rounded-2xl bg-blushDark/60 border border-dashed border-roseSoft flex items-center justify-center">
+                    <button id="yes-btn" onclick="acceptDate()"
+                            class="bg-roseWine hover:bg-roseWineDark text-white font-semibold text-sm px-9 py-2.5 rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 z-10 mr-28 sm:mr-32">
+                        Sí
+                    </button>
+                    <button id="no-btn"
+                            class="evasive-btn absolute bg-white text-ink border border-roseSoft font-medium text-sm px-8 py-2.5 rounded-full shadow-sm cursor-pointer select-none z-20"
+                            style="left: 56%; top: 50%; transform: translateY(-50%);">
+                        No
+                    </button>
+                </div>
+
+                <p id="date-status" class="hidden text-xs font-semibold text-roseWine bg-blushDark inline-block px-4 py-1.5 rounded-full">
+                    ¡Es una cita! Guardado en el resumen ♥
+                </p>
+            </div>
+        </section>
+
+        <!-- 11. RESUMEN UNIFICADO DE RESPUESTAS -->
+        <section id="resumen" class="mimo-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Historial unificado</span>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink">Resumen de tus respuestas</h2>
+                <p class="text-xs text-muted">Aquí se guarda cada vale, plan de la lista, disculpa y cita aceptada</p>
+            </div>
+
+            <div id="responses-list" class="space-y-2.5 text-sm">
+                <!-- Generado por JS -->
+            </div>
+
+            <div class="pt-3 flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="sendAllToWhatsApp()"
+                        class="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs sm:text-sm font-semibold px-6 py-3 rounded-full shadow-md flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95">
+                    <span>Enviar todo por WhatsApp</span>
+                </button>
+                <button onclick="copyAllResponses()"
+                        class="bg-white hover:bg-blushDark text-ink border border-roseSoft text-xs sm:text-sm font-medium px-5 py-3 rounded-full transition-colors">
+                    Copiar respuestas
+                </button>
+            </div>
+        </section>
+
+        <footer class="text-center text-xs text-muted pt-2 pb-6 font-serif italic">
+            Hecho con todo mi amor para ti ♥
+        </footer>
+    </main>
+
+    <!-- LIGHTBOX DE LA GALERÍA -->
+    <div id="lightbox-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-ink/85 backdrop-blur-sm p-4">
+        <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 w-10 h-10 rounded-full flex items-center justify-center text-lg">✕</button>
+        <button onclick="navigateLightbox(-1)" class="absolute left-3 sm:left-6 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 w-10 h-10 rounded-full flex items-center justify-center text-xl">‹</button>
+        <button onclick="navigateLightbox(1)" class="absolute right-3 sm:right-6 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 w-10 h-10 rounded-full flex items-center justify-center text-xl">›</button>
+        <div class="max-w-lg w-full bg-white p-3 pb-6 rounded-2xl shadow-2xl text-center space-y-3">
+            <img id="lightbox-img" src="" alt="Vista grande" class="w-full max-h-[70vh] object-contain rounded-lg bg-blushDark">
+            <p id="lightbox-caption" class="font-serif italic text-lg text-ink px-2"></p>
+        </div>
+    </div>
+
+    <!-- PANEL LATERAL / MODAL DE ADMINISTRACIÓN (ÚNICO LUGAR DE EDICIÓN) -->
+    <div id="admin-modal" class="fixed inset-0 z-[90] hidden justify-end bg-ink/50 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-roseSoft p-5 sm:p-8 flex flex-col gap-6">
+            <!-- Header del Admin -->
+            <div class="flex items-center justify-between border-b border-roseSoft pb-4 sticky top-0 bg-cream/95 backdrop-blur-sm z-10 -mx-5 sm:-mx-8 px-5 sm:px-8 pt-1">
+                <div>
+                    <h3 class="font-serif italic text-2xl sm:text-3xl text-ink">Panel Admin</h3>
+                    <p class="text-xs text-muted">Edita todo el regalo desde un solo lugar</p>
+                </div>
+                <button onclick="closeAdminPanel()" class="w-9 h-9 rounded-full border border-roseSoft text-muted hover:text-ink hover:bg-white flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="space-y-6 text-sm pb-6">
+                <!-- 1. Pareja, Fecha, WhatsApp y VPS -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-3">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">1. Datos generales y conexiones</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-muted mb-1">Nombre 1</label>
+                            <input type="text" id="adm-name1" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-muted mb-1">Nombre 2</label>
+                            <input type="text" id="adm-name2" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-muted mb-1">Fecha de inicio</label>
+                            <input type="datetime-local" id="adm-date" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-muted mb-1">WhatsApp (ej: 573213183689)</label>
+                            <input type="text" id="adm-whatsapp" placeholder="573213183689" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-muted mb-1">URL API del VPS (endpoint POST opcional)</label>
+                        <input type="url" id="adm-vps" placeholder="https://tudominio.com/api/respuestas" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-muted mb-1">Dedicatoria de portada</label>
+                        <textarea id="adm-dedication" rows="2" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- 2. Foto Principal -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-3">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">2. Foto principal Polaroid</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-muted mb-1">Ruta local (ej: ./fotos/principal.jpg) o URL</label>
+                            <input type="text" id="adm-main-photo" placeholder="./fotos/principal.jpg" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-muted mb-1">Pie de foto</label>
+                            <input type="text" id="adm-main-photo-caption" placeholder="Nosotros ♥" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Carta principal -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-3">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">3. Carta principal (sobre)</h4>
+                    <div>
+                        <label class="block text-xs text-muted mb-1">Título de la carta</label>
+                        <input type="text" id="adm-letter-title" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-muted mb-1">Cuerpo de la carta</label>
+                        <textarea id="adm-letter-body" rows="5" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine resize-y text-xs"></textarea>
+                    </div>
+                </div>
+
+                <!-- 4. Galería de fotos -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">4. Galería de fotos</h4>
+                        <button type="button" onclick="addAdminGalleryRow()" class="text-xs font-semibold text-roseWine border border-roseSoft px-3 py-1 rounded-full hover:bg-blushDark">+ Agregar foto</button>
+                    </div>
+                    <p class="text-[11px] text-muted">Usa rutas relativas como <code>./fotos/foto1.jpg</code> o enlaces directos de internet.</p>
+                    <div id="adm-gallery-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 5. Línea de tiempo -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">5. Línea de tiempo</h4>
+                        <button type="button" onclick="addAdminTimelineRow()" class="text-xs font-semibold text-roseWine border border-roseSoft px-3 py-1 rounded-full hover:bg-blushDark">+ Agregar hito</button>
+                    </div>
+                    <div id="adm-timeline-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 6. 10 razones por las que te amo -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">6. 10 razones por las que te quiero mucho (una por línea)</h4>
+                    <textarea id="adm-reasons" rows="5" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine text-xs"></textarea>
+                </div>
+
+                <!-- 7. Razones para pedir perdón -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">7. Razones para pedir perdón (una por línea)</h4>
+                    <textarea id="adm-apologies" rows="4" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine text-xs"></textarea>
+                </div>
+
+                <!-- 8. Lugares del mapa -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">8. Lugares del mapa (Título | Descripción)</h4>
+                    <textarea id="adm-places" rows="4" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine text-xs"></textarea>
+                </div>
+
+                <!-- 9. Lista de deseos -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">9. Lista de deseos (una por línea)</h4>
+                    <textarea id="adm-bucket" rows="4" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine text-xs"></textarea>
+                </div>
+
+                <!-- 10. Vales de amor -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">10. Vales de amor (uno por línea)</h4>
+                    <textarea id="adm-coupons" rows="4" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine text-xs"></textarea>
+                </div>
+
+                <!-- 11. Ruleta de citas -->
+                <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 space-y-3">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">11. Ruleta de citas</h4>
+                    <div>
+                        <label class="block text-xs text-muted mb-1">Subtítulo de la ruleta</label>
+                        <input type="text" id="adm-roulette-subtitle" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-muted mb-1">Opciones (formato: Etiqueta | Pregunta, una por línea)</label>
+                        <textarea id="adm-roulette-options" rows="5" class="w-full px-3 py-2 rounded-xl border border-roseSoft bg-cream focus:outline-none focus:border-roseWine text-xs"></textarea>
+                    </div>
+                </div>
+
+                <!-- Acciones de administración -->
+                <div class="bg-blushDark border border-roseSoft rounded-2xl p-4 space-y-3">
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-roseWine">Exportar y mantenimiento</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="downloadConfiguredHTML()"
+                                class="flex-1 min-w-[180px] bg-ink hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full transition-colors">
+                            Descargar index.html con mis datos
+                        </button>
+                        <button type="button" onclick="copyConfigJSON()"
+                                class="flex-1 min-w-[160px] bg-white hover:bg-cream text-ink border border-roseSoft text-xs font-medium px-4 py-2.5 rounded-full transition-colors">
+                            Copiar configuración JSON
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="clearResponses()"
+                                class="text-xs text-muted hover:text-roseWine border border-roseSoft bg-white px-4 py-2 rounded-full">
+                            Limpiar respuestas
+                        </button>
+                        <button type="button" onclick="resetAllData()"
+                                class="text-xs text-red-500 hover:bg-red-50 border border-red-200 bg-white px-4 py-2 rounded-full">
+                            Restablecer valores de fábrica
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer fijo con Guardar -->
+            <div class="sticky bottom-0 bg-cream/95 backdrop-blur-sm border-t border-roseSoft py-4 -mx-5 sm:-mx-8 px-5 sm:px-8 flex gap-3">
+                <button type="button" onclick="closeAdminPanel()"
+                        class="flex-1 py-2.5 rounded-full border border-roseSoft text-xs sm:text-sm font-medium text-muted hover:bg-white">
+                    Cancelar
+                </button>
+                <button type="button" onclick="saveAdminChanges()"
+                        class="flex-1 py-2.5 rounded-full bg-roseWine hover:bg-roseWineDark text-white text-xs sm:text-sm font-semibold shadow-md">
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           UTILIDADES
+        ========================================================= */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function launchConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#b84b68', '#ecd3da', '#ff7597', '#ffffff']
+                });
+            }
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        /* =========================================================
+           ESTADO POR DEFECTO (Se reemplaza al descargar HTML configurado)
+        ========================================================= */
+        const INITIAL_DATA_START = null;
+        const DEFAULT_STATE = {
+            config: {
+                name1: "vanessa",
+                name2: "jesus",
+                startDate: "2023-09-21T10:28",
+                whatsapp: "",
+                vpsUrl: "",
+                dedication: "“Cada día contigo es mi parte favorita de la historia que quiero seguir escribiendo juntos. ”",
+                mainPhoto: "fotos/foto_principal.jpeg",
+                mainPhotoCaption: "Nosotros ♥",
+                letterTitle: "Una carta para ti",
+                letterBody: "Hola Bebe,\n\nHice este pequeño rincón para recordarte cuánto te quiero y que apesar que sea tan chinchosa y jodida, estoy agradecido de caminar a tu lado. Gracias por cada risa, por tu paciencia y por convertir los días normales en recuerdos que voy a guardar para siempre.\n\nPrometo seguir cuidándote, escuchándote y eligiéndote todos los días.",
+                rouletteSubtitle: "Gira y descubre nuestro próximo plan"
+            },
+            gallery: [
+                { src: "fotos/foto1.jpeg", caption: "Aquí es cuando un plan sencillo casi termina en tragedia 🥶♥" },
+                { src: "fotos/foto2.jpeg", caption: "una de mis fotos favoritas de nosotros dos. 27 de junio." },
+                { src: "fotos/foto3.jpeg", caption: "Tu chinchera contagiosa que me tiene amarrado 🫣." },
+                { src: "fotos/foto4.jfif", caption: "Si las miradas mataran, ya estuviera 3mt bajo tierra 😰." },
+                { src: "fotos/foto5.jpeg", caption: "Tu Ojitos chiquiticos, que me hacen sonreír sin razón." },
+                { src: "fotos/foto6.jpeg", caption: "Tu chicle amargado pero aquí estoy 😉." }
+            ],
+            milestones: [
+                { date: "16 Sept 2023", title: "El primer hola", desc: "El día que nos conocimos y sin saberlo empezó nuestra mejor aventura." },
+                { date: "21 sept 2023", title: "Nuestra primera cita", desc: "Risas, nervios y horas que se pasaron volando y la gente no queria dejarme ir a mi casa." },
+                { date: "24 dic 2023", title: "Primeras fiestas de fin de año juntos", desc: "Fotos borrosas, música en el camino y recuerdos inolvidables." },
+                { date: "Hoy", title: "Seguimos sumando", desc: "Cada momento contigo sigue siendo mi lugar favorito." }
+            ],
+            reasons: [
+                "Por cómo me haces reír incluso en mis días más difíciles.",
+                "Por la forma tan bonita en que me miras cuando crees que no lo noto.",
+                "Porque contigo hasta los silencios se sienten en casa.",
+                "Por tu paciencia, tu ternura y tu gran corazón.",
+                "Porque conviertes cualquier plan sencillo en mi favorito.",
+                "Por escucharme siempre con atención y cariño.",
+                "Por tu abrazo que calma cualquier preocupación.",
+                "Por los pequeños detalles que solo tú recuerdas.",
+                "Porque me inspiras a ser una mejor persona cada día.",
+                "Por elegirme todos los días y caminar a mi lado."
+            ],
+            apologies: [
+                "Por las veces que respondí sin pensar y te hice sentir mal.",
+                "Por quererme alejar aun sabiendo lo importante que eres.",
+                "Por los pequeños descuidos del día a día. Prometo estar más presente.",
+                "Porque eres lo más bonito de mi vida y nunca quiero ser motivo de tristeza."
+            ],
+            places: [
+                { title: "Dónde nos conocimos", desc: "El día en que una simple mirada lo cambió todo." },
+                { title: "Primera cita", desc: "Cerveza, risas nerviosas y horas que volaron." },
+                { title: "Natura", desc: "Donde hablamos de todos nuestros sueños juntos." },
+                { title: "Lugar favorito", desc: "A donde siempre queremos volver." }
+            ],
+            bucketList: [
+                { text: "Viajar juntos a un lugar nuevo", done: false },
+                { text: "Ver el amanecer abrazados", done: false },
+                { text: "Una escapada de fin de semana", done: false },
+                { text: "Ir a un concierto juntos", done: false },
+                { text: "Cocinar nuestra cena favorita", done: false }
+            ],
+            coupons: [
+                { title: "Vale por un beso", redeemed: false },
+                { title: "Vale por un masaje", redeemed: false },
+                { title: "Vale por la película que elijas", redeemed: false },
+                { title: "Vale por desayuno en la cama", redeemed: false },
+                { title: "Vale por un helado sorpresa", redeemed: false }
+            ],
+            rouletteOptions: [
+                { label: "Helado", question: "¿Te invito un helado?" },
+                { label: "Cine", question: "¿Vamos al cine juntos?" },
+                { label: "Cena", question: "¿Vamos por una cena romántica?" },
+                { label: "Picnic", question: "¿Hacemos un picnic al atardecer?" },
+                { label: "Baile", question: "¿Me concedes un baile?" },
+                { label: "Sorpresa", question: "¿Aceptas una cita sorpresa?" }
+            ],
+            responses: []
+        };
+        const INITIAL_DATA_END = null;
+
+        const STORAGE_KEY = 'mimo_gift_admin_v4';
+        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) }
+                    };
+                }
+            } catch (err) {
+                console.warn('Error leyendo localStorage:', err);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.warn('No se pudo guardar en localStorage:', err);
+            }
+        }
+
+        /* =========================================================
+           1. HERO Y CONTADOR
+        ========================================================= */
+        function applyConfig() {
+            const c = state.config;
+            document.getElementById('name1-display').textContent = c.name1;
+            document.getElementById('name2-display').textContent = c.name2;
+            document.getElementById('nav-title').textContent = `${c.name1} & ${c.name2}`;
+            document.getElementById('dedication-display').textContent = c.dedication;
+            document.getElementById('main-couple-photo').src = c.mainPhoto || 'https://placehold.co/400x500/ecd3da/b84b68?text=Nuestra+Foto';
+            document.getElementById('main-photo-caption').textContent = c.mainPhotoCaption || 'Nosotros ♥';
+            document.getElementById('letter-title-display').textContent = c.letterTitle || 'Una carta para ti';
+            document.getElementById('letter-body-display').textContent = c.letterBody || '';
+            document.getElementById('roulette-subtitle-display').textContent = c.rouletteSubtitle || 'Gira y descubre nuestro próximo plan';
+            document.title = `${c.name1} & ${c.name2} — Nuestro Regalo Especial`;
+            updateCounter();
+        }
+
+        function updateCounter() {
+            const start = new Date(state.config.startDate);
+            const now = new Date();
+            if (isNaN(start.getTime())) return;
+
+            let years = now.getFullYear() - start.getFullYear();
+            let months = now.getMonth() - start.getMonth();
+            let days = now.getDate() - start.getDate();
+            let hours = now.getHours() - start.getHours();
+            let minutes = now.getMinutes() - start.getMinutes();
+            let seconds = now.getSeconds() - start.getSeconds();
+
+            if (seconds < 0) { seconds += 60; minutes--; }
+            if (minutes < 0) { minutes += 60; hours--; }
+            if (hours < 0) { hours += 24; days--; }
+            if (days < 0) {
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+                months--;
+            }
+            if (months < 0) { months += 12; years--; }
+
+            if (years < 0) {
+                document.getElementById('counter-main').textContent = "Muy pronto juntos";
+                document.getElementById('counter-time').textContent = "00h 00m 00s";
+                return;
+            }
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('counter-main').textContent =
+                `${years} ${years === 1 ? 'año' : 'años'}, ${months} ${months === 1 ? 'mes' : 'meses'} y ${days} ${days === 1 ? 'día' : 'días'}`;
+            document.getElementById('counter-time').textContent = `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+        }
+
+        /* =========================================================
+           2. SOBRE / CARTA
+        ========================================================= */
+        function toggleEnvelope() {
+            const box = document.getElementById('envelope-box');
+            box.classList.toggle('envelope-open');
+            const isOpen = box.classList.contains('envelope-open');
+            document.getElementById('envelope-hint').textContent = isOpen
+                ? "Toca para cerrar el sobre"
+                : "Toca para abrir el sobre";
+        }
+
+        /* =========================================================
+           3. GALERÍA POLAROID + LIGHTBOX
+        ========================================================= */
+        let currentLightboxIdx = 0;
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            if (!state.gallery.length) {
+                grid.innerHTML = `<p class="col-span-full text-center text-xs text-muted italic py-6">Pronto habrá recuerdos por aquí ♥</p>`;
+                return;
+            }
+            grid.innerHTML = state.gallery.map((item, idx) => `
+                <div class="polaroid p-2.5 pb-4 rounded-lg flex flex-col gap-2 cursor-pointer" onclick="openLightbox(${idx})">
+                    <div class="aspect-square w-full overflow-hidden rounded-sm bg-blushDark">
+                        <img src="${escapeAttr(item.src)}"
+                             onerror="this.src='https://placehold.co/300x300/ecd3da/b84b68?text=Foto'"
+                             alt="Recuerdo ${idx + 1}"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <p class="font-serif italic text-xs sm:text-sm text-muted text-center px-1">${escapeAttr(item.caption)}</p>
+                </div>
+            `).join('');
+        }
+
+        function openLightbox(idx) {
+            currentLightboxIdx = idx;
+            const item = state.gallery[idx];
+            if (!item) return;
+            document.getElementById('lightbox-img').src = item.src;
+            document.getElementById('lightbox-caption').textContent = item.caption;
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function navigateLightbox(dir) {
+            if (!state.gallery.length) return;
+            currentLightboxIdx = (currentLightboxIdx + dir + state.gallery.length) % state.gallery.length;
+            openLightbox(currentLightboxIdx);
+        }
+
+        /* =========================================================
+           4. LÍNEA DE TIEMPO
+        ========================================================= */
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = state.milestones.map(m => `
+                <div class="relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-2 w-4 h-4 rounded-full bg-roseWine border-4 border-cream shadow-sm"></span>
+                    <div class="bg-white border border-roseSoft/70 rounded-2xl p-4 shadow-sm">
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-roseWine">${escapeAttr(m.date)}</span>
+                        <h3 class="font-serif italic text-xl text-ink mt-0.5">${escapeAttr(m.title)}</h3>
+                        <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">${escapeAttr(m.desc)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           5. 10 RAZONES POR LAS QUE TE AMO                                                                                                                                                                     
+        ========================================================= */
+        function renderReasons() {
+            const grid = document.getElementById('reasons-grid');
+            grid.innerHTML = state.reasons.map((text, i) => `
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-front bg-white border border-roseSoft shadow-sm">
+                            <span class="text-xs uppercase tracking-[0.16em] text-roseWine font-semibold">Razón #${i + 1}</span>
+                            <span class="text-[11px] text-muted mt-1">Toca para voltear ↻</span>
+                        </div>
+                        <div class="flip-back bg-roseWine text-white shadow-md">
+                            <p class="font-serif italic text-base sm:text-lg leading-snug">“${escapeAttr(text)}”</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           6. PEDIR PERDÓN
+        ========================================================= */
+        function renderApologies() {
+            const grid = document.getElementById('apology-grid');
+            grid.innerHTML = state.apologies.map((text, i) => `
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-front bg-blushDark border border-roseSoft shadow-sm">
+                            <span class="text-xs uppercase tracking-[0.16em] text-roseWine font-semibold">Disculpa #${i + 1}</span>
+                            <span class="text-[11px] text-muted mt-1">Toca para leer ♥</span>
+                        </div>
+                        <div class="flip-back bg-white border border-roseWine/40 text-ink shadow-md">
+                            <p class="font-serif italic text-base sm:text-lg leading-snug">“${escapeAttr(text)}”</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function attachEvasiveBehavior(btn, arena) {
+            if (!btn || !arena) return;
+            const move = e => {
+                if (e) e.preventDefault();
+                const aRect = arena.getBoundingClientRect();
+                const bRect = btn.getBoundingClientRect();
+                const pad = 10;
+                const maxX = Math.max(pad, aRect.width - bRect.width - pad);
+                const maxY = Math.max(pad, aRect.height - bRect.height - pad);
+                btn.style.transform = 'none';
+                btn.style.left = `${Math.floor(Math.random() * maxX)}px`;
+                btn.style.top = `${Math.floor(Math.random() * maxY)}px`;
+            };
+            btn.addEventListener('mouseenter', move);
+            btn.addEventListener('touchstart', move, { passive: false });
+            btn.addEventListener('click', move);
+        }
+
+        function acceptApology() {
+            document.getElementById('apology-status').classList.remove('hidden');
+            addResponseRecord("Perdón", "Respondió: Sí, te perdono ♥");
+            launchConfetti();
+            showToast("¡Gracias por perdonarme! ♥");
+        }
+
+        /* =========================================================
+           7. MAPA INTERACTIVO
+        ========================================================= */
+        function renderPlaces() {
+            const pinsLayer = document.getElementById('map-pins-layer');
+            pinsLayer.innerHTML = '';
+            const coords = [
+                { x: 21, y: 36 },
+                { x: 47, y: 47 },
+                { x: 72, y: 33 },
+                { x: 82, y: 67 },
+                { x: 32, y: 64 }
+            ];
+            state.places.forEach((p, idx) => {
+                const pos = coords[idx % coords.length];
+                const btn = document.createElement('button');
+                btn.className = `map-pin absolute -translate-x-1/2 -translate-y-full focus:outline-none ${idx === 0 ? 'active' : ''}`;
+                btn.style.left = `${pos.x}%`;
+                btn.style.top = `${pos.y}%`;
+                btn.innerHTML = `<svg width="30" height="38" viewBox="0 0 32 40" fill="none" style="filter: drop-shadow(0 4px 6px rgba(184,75,104,0.4));">
+                    <path d="M16 0C7.16 0 0 7.16 0 16C0 27.5 16 40 16 40C16 40 32 27.5 32 16C32 7.16 24.84 0 16 0Z" fill="#b84b68"/>
+                    <circle cx="16" cy="15" r="5.5" fill="#fffcfd"/>
+                </svg>`;
+                btn.onclick = () => {
+                    document.querySelectorAll('.map-pin').forEach(el => el.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('map-popup-title').textContent = p.title;
+                    document.getElementById('map-popup-desc').textContent = p.desc;
+                };
+                pinsLayer.appendChild(btn);
+            });
+            if (state.places[0]) {
+                document.getElementById('map-popup-title').textContent = state.places[0].title;
+                document.getElementById('map-popup-desc').textContent = state.places[0].desc;
+            }
+        }
+
+        /* =========================================================
+           8. LISTA DE DESEOS (Solo checkboxes)
+        ========================================================= */
+        function renderBucketList() {
+            const ul = document.getElementById('bucket-list');
+            ul.innerHTML = state.bucketList.map((item, idx) => `
+                <li class="flex items-center bg-white/85 border border-roseSoft/60 rounded-xl px-4 py-3">
+                    <label class="flex items-center gap-3 cursor-pointer flex-1 select-none">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleBucket(${idx}, this.checked)" class="w-4 h-4 accent-[#b84b68] rounded cursor-pointer">
+                        <span class="text-sm ${item.done ? 'line-through text-muted' : 'text-ink'}">${escapeAttr(item.text)}</span>
+                    </label>
+                </li>
+            `).join('');
+        }
+
+        function toggleBucket(idx, done) {
+            state.bucketList[idx].done = done;
+            saveState();
+            renderBucketList();
+            if (done) {
+                addResponseRecord("Lista de deseos", `Marcó: "${state.bucketList[idx].text}"`);
+                showToast("¡Plan marcado! ♥");
+            }
+        }
+
+        /* =========================================================
+           9. VALES DE AMOR
+        ========================================================= */
+        function renderCoupons() {
+            const container = document.getElementById('coupons-container');
+            container.innerHTML = state.coupons.map((c, idx) => `
+                <div class="flex items-center justify-between gap-3 bg-white border ${c.redeemed ? 'border-roseSoft/50 opacity-75' : 'border-roseSoft'} rounded-2xl px-4 sm:px-5 py-3.5 shadow-sm">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-full bg-blushDark text-roseWine flex items-center justify-center shrink-0">♥</span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] uppercase tracking-[0.16em] text-muted font-semibold">Vale</p>
+                            <p class="font-serif italic text-lg text-ink truncate">${escapeAttr(c.title)}</p>
+                        </div>
+                    </div>
+                    <button onclick="redeemCoupon(${idx})" ${c.redeemed ? 'disabled' : ''}
+                            class="${c.redeemed ? 'bg-blushDark text-muted cursor-default' : 'bg-roseWine hover:bg-roseWineDark text-white shadow-sm hover:scale-105'} text-[11px] font-semibold uppercase tracking-wider px-4 py-2 rounded-full transition-all shrink-0">
+                        ${c.redeemed ? 'Canjeado ✓' : 'Canjear'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function redeemCoupon(idx) {
+            const c = state.coupons[idx];
+            if (!c || c.redeemed) return;
+            c.redeemed = true;
+            saveState();
+            renderCoupons();
+            addResponseRecord("Vale de amor", `Canjeó: "${c.title}"`);
+            launchConfetti();
+            showToast(`¡${c.title} canjeado! ♥`);
+        }
+
+        /* =========================================================
+           10. RULETA DE CITAS
+        ========================================================= */
+        const wheelPalette = [
+            { bg: "#f6dce2", light: false },
+            { bg: "#fff8f9", light: false },
+            { bg: "#ebd0d7", light: false },
+            { bg: "#fff8f9", light: false },
+            { bg: "#f6dce2", light: false },
+            { bg: "#b84b68", light: true }
+        ];
+
+        let currentRotation = 0;
+        let isSpinning = false;
+        let selectedOption = null;
+
+        function drawWheel() {
+            const opts = state.rouletteOptions && state.rouletteOptions.length
+                ? state.rouletteOptions
+                : DEFAULT_STATE.rouletteOptions;
+            selectedOption = opts[0];
+
+            const canvas = document.getElementById('wheel-canvas');
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const center = size / 2;
+            const radius = center - 6;
+            const arc = (2 * Math.PI) / opts.length;
+
+            ctx.clearRect(0, 0, size, size);
+            opts.forEach((opt, i) => {
+                const start = i * arc;
+                const style = wheelPalette[i % wheelPalette.length];
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, start, start + arc);
+                ctx.closePath();
+                ctx.fillStyle = style.bg;
+                ctx.fill();
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(start + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = style.light ? "#ffffff" : "#3a2c30";
+                ctx.font = "italic 600 17px 'Playfair Display', Georgia, serif";
+                ctx.fillText(opt.label, radius - 22, 6);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            const opts = state.rouletteOptions && state.rouletteOptions.length
+                ? state.rouletteOptions
+                : DEFAULT_STATE.rouletteOptions;
+            if (isSpinning) return;
+            isSpinning = true;
+            document.getElementById('spin-btn').disabled = true;
+            document.getElementById('date-status').classList.add('hidden');
+
+            const canvas = document.getElementById('wheel-canvas');
+            const extraDeg = Math.floor(Math.random() * 360) + 1440;
+            currentRotation += extraDeg;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            const arcDeg = 360 / opts.length;
+            const normalized = (360 - (currentRotation % 360) + 270) % 360;
+            const index = Math.floor(normalized / arcDeg) % opts.length;
+            selectedOption = opts[index];
+
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spin-btn').disabled = false;
+                document.getElementById('roulette-question').textContent = selectedOption.question;
+                document.getElementById('roulette-result').classList.remove('hidden');
+                const noBtn = document.getElementById('no-btn');
+                noBtn.style.left = '56%';
+                noBtn.style.top = '50%';
+                noBtn.style.transform = 'translateY(-50%)';
+            }, 4600);
+        }
+
+        function acceptDate() {
+            if (!selectedOption) return;
+            document.getElementById('date-status').classList.remove('hidden');
+            addResponseRecord("Ruleta de citas", `Aceptó la cita: "${selectedOption.label}" (${selectedOption.question})`);
+            launchConfetti();
+            showToast(`¡Es una cita: ${selectedOption.label}! ♥`);
+        }
+
+        /* =========================================================
+           11. HISTORIAL, WHATSAPP Y VPS
+        ========================================================= */
+        async function enviarAlVPS(payload) {
+            const url = (state.config.vpsUrl || '').trim();
+            if (!url) return;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.warn('No se pudo enviar al VPS, se conserva en localStorage.', err);
+            }
+        }
+
+        function addResponseRecord(type, detail) {
+            const now = new Date();
+            const time = now.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }) + ' ' +
+                         now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+            const record = { type, detail, time };
+            state.responses.unshift(record);
+            saveState();
+            renderResponses();
+
+            enviarAlVPS({
+                pareja: `${state.config.name1} & ${state.config.name2}`,
+                ultimaAccion: record,
+                historialCompleto: state.responses
+            });
+        }
+
+        function renderResponses() {
+            const container = document.getElementById('responses-list');
+            if (!state.responses.length) {
+                container.innerHTML = `<p class="text-center text-xs text-muted italic py-4">Aún no hay respuestas registradas. ¡Interactúa con los vales, la lista, el perdón o la ruleta!</p>`;
+                return;
+            }
+            container.innerHTML = state.responses.map(r => `
+                <div class="bg-white border border-roseSoft/70 rounded-xl px-4 py-2.5 flex items-start justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-roseWine">${escapeAttr(r.type)}</span>
+                        <p class="text-xs sm:text-sm text-ink">${escapeAttr(r.detail)}</p>
+                    </div>
+                    <span class="text-[10px] text-muted shrink-0">${escapeAttr(r.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        function buildSummaryText() {
+            const header = `Hola ♥ Estas son mis respuestas de nuestro regalo (${state.config.name1} & ${state.config.name2}):\n\n`;
+            if (!state.responses.length) return header + "Aún no he marcado ninguna respuesta.";
+            const lines = state.responses.map(r => `• [${r.type}] ${r.detail} (${r.time})`).join('\n');
+            return header + lines;
+        }
+
+        function sendAllToWhatsApp() {
+            const text = buildSummaryText();
+            const phone = (state.config.whatsapp || '').replace(/\D/g, '');
+            const url = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+                : `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast("No se pudo copiar automáticamente");
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyAllResponses() {
+            copyToClipboard(buildSummaryText(), "Respuestas copiadas al portapapeles ♥");
+        }
+
+        function clearResponses() {
+            state.responses = [];
+            saveState();
+            renderResponses();
+            showToast("Historial de respuestas limpiado");
+        }
+
+        /* =========================================================
+           PANEL ADMIN
+        ========================================================= */
+        function renderAdminGalleryRows(items) {
+            const container = document.getElementById('adm-gallery-list');
+            container.innerHTML = items.map(item => `
+                <div class="adm-gallery-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-blushDark/50 p-2.5 rounded-xl border border-roseSoft/60">
+                    <input type="text" placeholder="Ruta o URL (./fotos/foto1.jpg)" value="${escapeAttr(item.src)}"
+                           class="sm:col-span-6 px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-gal-src">
+                    <input type="text" placeholder="Descripción o nota" value="${escapeAttr(item.caption)}"
+                           class="sm:col-span-5 px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-gal-cap">
+                    <button type="button" onclick="this.parentElement.remove()"
+                            class="sm:col-span-1 text-red-500 hover:bg-red-50 rounded-lg py-1 text-xs font-semibold">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addAdminGalleryRow() {
+            const container = document.getElementById('adm-gallery-list');
+            const row = document.createElement('div');
+            row.className = "adm-gallery-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-blushDark/50 p-2.5 rounded-xl border border-roseSoft/60";
+            row.innerHTML = `
+                <input type="text" placeholder="./fotos/nueva.jpg" class="sm:col-span-6 px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-gal-src">
+                <input type="text" placeholder="Descripción o nota" class="sm:col-span-5 px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-gal-cap">
+                <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 text-red-500 hover:bg-red-50 rounded-lg py-1 text-xs font-semibold">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function renderAdminTimelineRows(items) {
+            const container = document.getElementById('adm-timeline-list');
+            container.innerHTML = items.map(m => `
+                <div class="adm-timeline-row space-y-2 bg-blushDark/50 p-3 rounded-xl border border-roseSoft/60 relative">
+                    <button type="button" onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-red-500 text-xs font-semibold px-1.5">✕</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pr-5">
+                        <input type="text" placeholder="Fecha" value="${escapeAttr(m.date)}" class="px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-tl-date">
+                        <input type="text" placeholder="Título" value="${escapeAttr(m.title)}" class="sm:col-span-2 px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-tl-title">
+                    </div>
+                    <input type="text" placeholder="Descripción breve" value="${escapeAttr(m.desc)}" class="w-full px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-tl-desc">
+                </div>
+            `).join('');
+        }
+
+        function addAdminTimelineRow() {
+            const container = document.getElementById('adm-timeline-list');
+            const row = document.createElement('div');
+            row.className = "adm-timeline-row space-y-2 bg-blushDark/50 p-3 rounded-xl border border-roseSoft/60 relative";
+            row.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-red-500 text-xs font-semibold px-1.5">✕</button>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pr-5">
+                    <input type="text" placeholder="Fecha" class="px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-tl-date">
+                    <input type="text" placeholder="Título" class="sm:col-span-2 px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-tl-title">
+                </div>
+                <input type="text" placeholder="Descripción breve" class="w-full px-3 py-1.5 rounded-lg border border-roseSoft bg-white text-xs adm-tl-desc">
+            `;
+            container.appendChild(row);
+        }
+
+        function openAdminPanel() {
+            const c = state.config;
+            document.getElementById('adm-name1').value = c.name1;
+            document.getElementById('adm-name2').value = c.name2;
+            document.getElementById('adm-date').value = c.startDate;
+            document.getElementById('adm-whatsapp').value = c.whatsapp || '';
+            document.getElementById('adm-vps').value = c.vpsUrl || '';
+            document.getElementById('adm-dedication').value = c.dedication || '';
+            document.getElementById('adm-main-photo').value = c.mainPhoto || '';
+            document.getElementById('adm-main-photo-caption').value = c.mainPhotoCaption || '';
+            document.getElementById('adm-letter-title').value = c.letterTitle || '';
+            document.getElementById('adm-letter-body').value = c.letterBody || '';
+            document.getElementById('adm-reasons').value = state.reasons.join('\n');
+            document.getElementById('adm-apologies').value = state.apologies.join('\n');
+            document.getElementById('adm-places').value = state.places.map(p => `${p.title} | ${p.desc}`).join('\n');
+            document.getElementById('adm-bucket').value = state.bucketList.map(b => b.text).join('\n');
+            document.getElementById('adm-coupons').value = state.coupons.map(cp => cp.title).join('\n');
+            document.getElementById('adm-roulette-subtitle').value = c.rouletteSubtitle || '';
+            document.getElementById('adm-roulette-options').value = state.rouletteOptions.map(o => `${o.label} | ${o.question}`).join('\n');
+
+            renderAdminGalleryRows(state.gallery);
+            renderAdminTimelineRows(state.milestones);
+
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdminPanel() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveAdminChanges() {
+            state.config.name1 = document.getElementById('adm-name1').value.trim() || "vanessa";
+            state.config.name2 = document.getElementById('adm-name2').value.trim() || "jesus    ";
+            state.config.startDate = document.getElementById('adm-date').value || state.config.startDate;
+            state.config.whatsapp = document.getElementById('adm-whatsapp').value.trim();
+            state.config.vpsUrl = document.getElementById('adm-vps').value.trim();
+            state.config.dedication = document.getElementById('adm-dedication').value.trim();
+            state.config.mainPhoto = document.getElementById('adm-main-photo').value.trim() || DEFAULT_STATE.config.mainPhoto;
+            state.config.mainPhotoCaption = document.getElementById('adm-main-photo-caption').value.trim() || "Nosotros ♥";
+            state.config.letterTitle = document.getElementById('adm-letter-title').value.trim() || "Una carta para ti";
+            state.config.letterBody = document.getElementById('adm-letter-body').value.trim();
+            state.config.rouletteSubtitle = document.getElementById('adm-roulette-subtitle').value.trim() || "Gira y descubre nuestro próximo plan";
+
+            // Galería
+            const galRows = Array.from(document.querySelectorAll('.adm-gallery-row'));
+            state.gallery = galRows
+                .map(r => ({
+                    src: r.querySelector('.adm-gal-src').value.trim(),
+                    caption: r.querySelector('.adm-gal-cap').value.trim() || "♥"
+                }))
+                .filter(item => item.src);
+
+            // Línea de tiempo
+            const tlRows = Array.from(document.querySelectorAll('.adm-timeline-row'));
+            state.milestones = tlRows
+                .map(r => ({
+                    date: r.querySelector('.adm-tl-date').value.trim(),
+                    title: r.querySelector('.adm-tl-title').value.trim(),
+                    desc: r.querySelector('.adm-tl-desc').value.trim()
+                }))
+                .filter(m => m.title || m.desc);
+
+            // Listas de texto
+            const newReasons = document.getElementById('adm-reasons').value.split('\n').map(s => s.trim()).filter(Boolean);
+            if (newReasons.length) state.reasons = newReasons;
+
+            const newApologies = document.getElementById('adm-apologies').value.split('\n').map(s => s.trim()).filter(Boolean);
+            if (newApologies.length) state.apologies = newApologies;
+
+            const newPlaces = document.getElementById('adm-places').value
+                .split('\n').map(s => s.trim()).filter(Boolean)
+                .map(line => {
+                    const [title, ...rest] = line.split('|');
+                    return { title: (title || 'Lugar').trim(), desc: (rest.join('|') || '').trim() };
+                });
+            if (newPlaces.length) state.places = newPlaces;
+
+            const newBucket = document.getElementById('adm-bucket').value.split('\n').map(s => s.trim()).filter(Boolean);
+            if (newBucket.length) {
+                const doneMap = new Map(state.bucketList.map(b => [b.text, b.done]));
+                state.bucketList = newBucket.map(text => ({ text, done: !!doneMap.get(text) }));
+            }
+
+            const newCoupons = document.getElementById('adm-coupons').value.split('\n').map(s => s.trim()).filter(Boolean);
+            if (newCoupons.length) {
+                const redeemedMap = new Map(state.coupons.map(c => [c.title, c.redeemed]));
+                state.coupons = newCoupons.map(title => ({ title, redeemed: !!redeemedMap.get(title) }));
+            }
+
+            const newRoulette = document.getElementById('adm-roulette-options').value
+                .split('\n').map(s => s.trim()).filter(Boolean)
+                .map(line => {
+                    const [label, ...rest] = line.split('|');
+                    const cleanLabel = (label || 'Plan').trim();
+                    return { label: cleanLabel, question: (rest.join('|') || `¿Aceptas: ${cleanLabel}?`).trim() };
+                });
+            if (newRoulette.length) state.rouletteOptions = newRoulette;
+
+            saveState();
+            renderAll();
+            drawWheel();
+            closeAdminPanel();
+            showToast("Cambios guardados en el panel Admin ♥");
+        }
+
+        function copyConfigJSON() {
+            copyToClipboard(JSON.stringify(state, null, 2), "Configuración JSON copiada ♥");
+        }
+
+        function downloadConfiguredHTML() {
+            saveAdminChanges();
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const exportState = JSON.stringify({ ...state, responses: [] }, null, 12);
+            const markerRegex = /const INITIAL_DATA_START = null;[\s\S]*?const INITIAL_DATA_END = null;/;
+            const replacement = `const INITIAL_DATA_START = null;\n        const DEFAULT_STATE = ${exportState};\n        const INITIAL_DATA_END = null;`;
+            const updatedHtml = fullHtml.replace(markerRegex, replacement);
+
+            const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+            showToast("index.html descargado con tus datos ♥");
+        }
+
+        function resetAllData() {
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            localStorage.removeItem(STORAGE_KEY);
+            renderAll();
+            drawWheel();
+            closeAdminPanel();
+            showToast("Valores restablecidos");
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN
+        ========================================================= */
+        function renderAll() {
+            applyConfig();
+            renderGallery();
+            renderTimeline();
+            renderReasons();
+            renderApologies();
+            renderPlaces();
+            renderBucketList();
+            renderCoupons();
+            renderResponses();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+            drawWheel();
+            setInterval(updateCounter, 1000);
+            attachEvasiveBehavior(document.getElementById('apology-no-btn'), document.getElementById('apology-arena'));
+            attachEvasiveBehavior(document.getElementById('no-btn'), document.getElementById('choice-arena'));
+        });
+    </script>
+</body>
+</html>
