@@ -927,6 +927,8 @@ let isMusicPlaying = false;
         function openGiftIntro() {
             const overlay = document.getElementById('intro-envelope-overlay');
             const flap = document.getElementById('intro-flap');
+// Envía el aviso a Telegram en segundo plano
+    addResponseRecord("Carta principal", "Se abrió la carta 💌");
 
             if (!isMusicPlaying) {
                 toggleMusic();
