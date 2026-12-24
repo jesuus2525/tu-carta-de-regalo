@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>vanessa avendaño & jesus perez — Nuestro Regalo Especial</title>
@@ -169,8 +170,38 @@
         ::-webkit-scrollbar-thumb:hover { background: #b84b68; }
     </style>
 </head>
-<body class="font-sans antialiased min-h-screen pb-24 selection:bg-roseSoft selection:text-roseWine">
 
+<body class="font-sans antialiased min-h-screen pb-24 selection:bg-roseSoft selection:text-roseWine">
+    <!-- PANTALLA DE BIENVENIDA: SOBRE CON MÚSICA -->
+    <div id="intro-envelope-overlay"
+         class="fixed inset-0 z-[200] bg-blush flex flex-col items-center justify-center p-6 transition-all duration-1000 ease-in-out">
+        <div onclick="openGiftIntro()"
+             class="cursor-pointer group flex flex-col items-center text-center space-y-6 select-none">
+
+            <p class="text-[11px] uppercase tracking-[0.25em] text-muted font-medium">
+                Tienes una sorpresa especial
+            </p>
+
+            <div class="relative w-72 h-48 sm:w-80 sm:h-52 bg-white rounded-2xl shadow-2xl border border-roseSoft flex items-center justify-center overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                <div id="intro-flap"
+                     class="absolute top-0 left-0 right-0 h-28 bg-blushDark border-b border-roseSoft origin-top transition-transform duration-700 ease-in-out"
+                     style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+
+                <div class="relative z-10 w-16 h-16 rounded-full bg-roseWine text-white shadow-lg flex items-center justify-center animate-soft-pulse">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <h2 class="font-serif italic text-3xl text-ink">Para Vanessa ♥</h2>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-roseWine">
+                    Toca el sobre para abrir
+                </p>
+            </div>
+        </div>
+    </div>
     <!-- Toast de notificación -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] bg-ink text-white text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none translate-y-4 whitespace-nowrap">
         Guardado ♥
@@ -869,7 +900,48 @@
                 ? "Toca para cerrar el sobre"
                 : "Toca para abrir el sobre";
         }
+let isMusicPlaying = false;
 
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const icon = document.getElementById('music-icon');
+            if (!audio) return;
+
+            if (isMusicPlaying) {
+                audio.pause();
+                isMusicPlaying = false;
+                icon.textContent = '🔇';
+                showToast('Música en pausa');
+            } else {
+                audio.volume = 0.45;
+                audio.play().then(() => {
+                    isMusicPlaying = true;
+                    icon.textContent = '🎶';
+                    showToast('Reproduciendo música ♥');
+                }).catch(() => {
+                    showToast('Toca de nuevo para reproducir la música');
+                });
+            }
+        }
+
+        function openGiftIntro() {
+            const overlay = document.getElementById('intro-envelope-overlay');
+            const flap = document.getElementById('intro-flap');
+
+            if (!isMusicPlaying) {
+                toggleMusic();
+            }
+
+            if (flap) {
+                flap.style.transform = 'rotateX(180deg)';
+            }
+
+            setTimeout(() => {
+                if (typeof launchConfetti === 'function') launchConfetti();
+                overlay.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+                setTimeout(() => overlay.remove(), 1000);
+            }, 550);
+        }
         /* =========================================================
            3. GALERÍA POLAROID + LIGHTBOX
         ========================================================= */
@@ -1530,5 +1602,15 @@
             attachEvasiveBehavior(document.getElementById('no-btn'), document.getElementById('choice-arena'));
         });
     </script>
+    <!-- Reproductor de música flotante -->
+    <audio id="bg-music" loop preload="none">
+        <source src="musica/nuestra_cancion.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="music-btn" onclick="toggleMusic()"
+            title="Reproducir / Pausar música"
+            class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-roseWine hover:bg-roseWineDark text-white shadow-xl border-2 border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+        <span id="music-icon" class="text-lg">🎵</span>
+    </button>
 </body>
 </html>
