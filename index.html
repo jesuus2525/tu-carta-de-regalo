@@ -313,7 +313,7 @@
             </div>
 
             <div class="pt-5 border-t border-roseSoft/70 text-center space-y-4">
-                <h3 class="font-serif italic text-2xl sm:text-3xl text-ink">¿Me perdonas y quieres iniciar de cero otra vez conmgio?</h3>
+                <h3 class="font-serif italic text-2xl sm:text-3xl text-ink">¿Me perdonas y quieres iniciar de cero otra vez conmigo?</h3>
                 <p id="apology-status" class="hidden text-xs font-semibold text-roseWine bg-blushDark inline-block px-4 py-1.5 rounded-full">
                     ¡Gracias por perdonarme! Guardado en el resumen ♥
                 </p>
@@ -374,6 +374,15 @@
             <ul id="bucket-list" class="space-y-3">
                 <!-- Generado por JS -->
             </ul>
+            <div class="pt-3 flex flex-col sm:flex-row gap-2.5">
+    <input type="text" id="custom-wish-input"
+           placeholder="Escribe un deseo personalizado..."
+           class="flex-1 px-4 py-2.5 rounded-full border border-roseSoft bg-white text-sm text-ink focus:outline-none focus:border-roseWine">
+    <button type="button" onclick="addCustomWish()"
+            class="bg-roseWine hover:bg-roseWineDark text-white text-xs font-semibold uppercase tracking-wider px-5 py-2.5 rounded-full shadow-sm transition-all shrink-0">
+        + Agregar deseo
+    </button>
+</div>
         </section>
 
         <!-- 9. NUESTROS VALES DE AMOR -->
@@ -694,6 +703,15 @@
             return String(str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
+        function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
         /* =========================================================
            ESTADO POR DEFECTO (Se reemplaza al descargar HTML configurado)
         ========================================================= */
@@ -780,29 +798,15 @@
         let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
         function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state = {
-                        ...DEFAULT_STATE,
-                        ...parsed,
-                        config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) }
-                    };
-                }
-            } catch (err) {
-                console.warn('Error leyendo localStorage:', err);
-            }
-        }
+    // No cargamos respuestas/estados previos de localStorage
+    // para que siempre arranque limpio al recargar la página.
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (err) {
-                console.warn('No se pudo guardar en localStorage:', err);
-            }
-        }
-
+       function saveState() {
+    // No guardamos respuestas en localStorage porque todo llega a Telegram.
+    // Solo mantenemos los cambios en memoria durante la sesión actual.
+}
         /* =========================================================
            1. HERO Y CONTADOR
         ========================================================= */
@@ -934,41 +938,43 @@
            5. 10 RAZONES POR LAS QUE TE AMO                                                                                                                                                                     
         ========================================================= */
         function renderReasons() {
-            const grid = document.getElementById('reasons-grid');
-            grid.innerHTML = state.reasons.map((text, i) => `
-                <div class="flip-card" onclick="this.classList.toggle('flipped')">
-                    <div class="flip-card-inner">
-                        <div class="flip-front bg-white border border-roseSoft shadow-sm">
-                            <span class="text-xs uppercase tracking-[0.16em] text-roseWine font-semibold">Razón #${i + 1}</span>
-                            <span class="text-[11px] text-muted mt-1">Toca para voltear ↻</span>
-                        </div>
-                        <div class="flip-back bg-roseWine text-white shadow-md">
-                            <p class="font-serif italic text-base sm:text-lg leading-snug">“${escapeAttr(text)}”</p>
-                        </div>
-                    </div>
+    const grid = document.getElementById('reasons-grid');
+    const shuffled = shuffleArray(state.reasons);
+    grid.innerHTML = shuffled.map((text, i) => `
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-front bg-white border border-roseSoft shadow-sm">
+                    <span class="text-xs uppercase tracking-[0.16em] text-roseWine font-semibold">Razón #${i + 1}</span>
+                    <span class="text-[11px] text-muted mt-1">Toca para voltear ↻</span>
                 </div>
-            `).join('');
-        }
+                <div class="flip-back bg-roseWine text-white shadow-md">
+                    <p class="font-serif italic text-base sm:text-lg leading-snug">“${escapeAttr(text)}”</p>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
 
         /* =========================================================
            6. PEDIR PERDÓN
         ========================================================= */
         function renderApologies() {
-            const grid = document.getElementById('apology-grid');
-            grid.innerHTML = state.apologies.map((text, i) => `
-                <div class="flip-card" onclick="this.classList.toggle('flipped')">
-                    <div class="flip-card-inner">
-                        <div class="flip-front bg-blushDark border border-roseSoft shadow-sm">
-                            <span class="text-xs uppercase tracking-[0.16em] text-roseWine font-semibold">Disculpa #${i + 1}</span>
-                            <span class="text-[11px] text-muted mt-1">Toca para leer ♥</span>
-                        </div>
-                        <div class="flip-back bg-white border border-roseWine/40 text-ink shadow-md">
-                            <p class="font-serif italic text-base sm:text-lg leading-snug">“${escapeAttr(text)}”</p>
-                        </div>
-                    </div>
+    const grid = document.getElementById('apology-grid');
+    const shuffled = shuffleArray(state.apologies);
+    grid.innerHTML = shuffled.map((text, i) => `
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-front bg-blushDark border border-roseSoft shadow-sm">
+                    <span class="text-xs uppercase tracking-[0.16em] text-roseWine font-semibold">Disculpa #${i + 1}</span>
+                    <span class="text-[11px] text-muted mt-1">Toca para leer ♥</span>
                 </div>
-            `).join('');
-        }
+                <div class="flip-back bg-white border border-roseWine/40 text-ink shadow-md">
+                    <p class="font-serif italic text-base sm:text-lg leading-snug">“${escapeAttr(text)}”</p>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
 
         function attachEvasiveBehavior(btn, arena) {
             if (!btn || !arena) return;
@@ -1056,6 +1062,18 @@
                 showToast("¡Plan marcado! ♥");
             }
         }
+
+        function addCustomWish() {
+    const input = document.getElementById('custom-wish-input');
+    const text = (input.value || '').trim();
+    if (!text) return;
+
+    state.bucketList.push({ text, done: true });
+    input.value = '';
+    renderBucketList();
+    addResponseRecord("Lista de deseos (Personalizado)", `Agregó: "${text}"`);
+    showToast("¡Deseo personalizado agregado y enviado! ♥");
+}
 
         /* =========================================================
            9. VALES DE AMOR
